@@ -66,7 +66,7 @@ For example, here's a `git-committer` agent that creates git commits based on th
 export default {
   id: 'git-committer',
   displayName: 'Git Committer',
-  model: 'openai/gpt-5-nano',
+  model: 'grok-4',
   toolNames: ['read_files', 'run_terminal_command', 'end_turn'],
 
   instructionsPrompt:
@@ -116,7 +116,7 @@ const result = await client.run({
 const myCustomAgent: AgentDefinition = {
   id: 'greeter',
   displayName: 'Greeter',
-  model: 'openai/gpt-5',
+  model: 'grok-4',
   instructionsPrompt: 'Say hello!',
 }
 await client.run({
@@ -136,7 +136,7 @@ Learn more about the SDK [here](https://www.npmjs.com/package/@codebuff/sdk).
 
 **Deep customizability**: Create sophisticated agent workflows with TypeScript generators that mix AI generation with programmatic control. Define custom agents that spawn subagents, implement conditional logic, and orchestrate complex multi-step processes that adapt to your specific use cases.
 
-**Any model on OpenRouter**: Unlike Claude Code which locks you into Anthropic's models, Codebuff supports any model available on [OpenRouter](https://openrouter.ai/models) - from Claude and GPT to specialized models like Qwen, DeepSeek, and others. Switch models for different tasks or use the latest releases without waiting for platform updates.
+**Powered by xAI's Grok**: Codebuff uses xAI's cutting-edge Grok models (Grok-2, Grok-3, Grok-4) to provide state-of-the-art AI-powered coding assistance. Grok models excel at understanding complex codebases and generating precise, context-aware code changes.
 
 **Reuse any published agent**: Compose existing [published agents](https://www.codebuff.com/agents) to get a leg up. Codebuff agents are the new MCP!
 

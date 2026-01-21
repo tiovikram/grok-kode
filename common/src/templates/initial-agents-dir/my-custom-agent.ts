@@ -17,7 +17,7 @@ const definition: AgentDefinition = {
   id: 'my-custom-agent',
   displayName: 'My Custom Agent',
 
-  model: 'anthropic/claude-4-sonnet-20250522',
+  model: 'grok-4',
   spawnableAgents: ['file-explorer'],
 
   // Check out .agents/types/tools.ts for more information on the tools you can include.
