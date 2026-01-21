@@ -1,4 +1,4 @@
-import { xai } from '@ai-sdk/xai'
+import { createXai } from '@ai-sdk/xai'
 import {
   xaiModels,
 } from '@codebuff/common/old-constants'
@@ -12,6 +12,7 @@ import { convertCbToModelMessages } from '@codebuff/common/util/messages'
 import { errorToObject } from '@codebuff/common/util/object'
 import { withTimeout } from '@codebuff/common/util/promise'
 import { generateCompactId } from '@codebuff/common/util/string'
+import { env } from '@codebuff/internal/env'
 import { APICallError, generateObject, generateText, streamText } from 'ai'
 
 import { checkLiveUserInput, getLiveUserInputIds } from '../../live-user-inputs'
@@ -25,6 +26,11 @@ import type {
 import type { Message } from '@codebuff/common/types/messages/codebuff-message'
 import type { LanguageModel } from 'ai'
 import type { z } from 'zod/v4'
+
+// Create configured xAI provider
+const xai = createXai({
+  apiKey: env.XAI_API_KEY,
+})
 
 // TODO: We'll want to add all our models here!
 const modelToAiSDKModel = (model: Model): LanguageModel => {
