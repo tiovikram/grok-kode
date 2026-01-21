@@ -40,7 +40,7 @@ describe('Agent Validation', () => {
       version: '1.0.0',
       displayName: 'Test Agent',
       spawnerPrompt: 'Testing',
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'grok-4',
       outputMode: 'structured_output' as const,
       toolNames: ['set_output'],
       spawnableAgents: [],
