@@ -1,9 +1,6 @@
-import { google } from '@ai-sdk/google'
-import { openai } from '@ai-sdk/openai'
+import { xai } from '@ai-sdk/xai'
 import {
-  finetunedVertexModels,
-  geminiModels,
-  openaiModels,
+  xaiModels,
 } from '@codebuff/common/old-constants'
 import {
   endToolTag,
@@ -20,42 +17,22 @@ import { APICallError, generateObject, generateText, streamText } from 'ai'
 import { checkLiveUserInput, getLiveUserInputIds } from '../../live-user-inputs'
 import { logger } from '../../util/logger'
 import { saveMessage } from '../message-cost-tracker'
-import { openRouterLanguageModel } from '../openrouter'
-import { vertexFinetuned } from './vertex-finetuned'
 
 import type {
-  GeminiModel,
+  XaiModel,
   Model,
-  OpenAIModel,
 } from '@codebuff/common/old-constants'
 import type { Message } from '@codebuff/common/types/messages/codebuff-message'
-import type {
-  OpenRouterProviderOptions,
-  OpenRouterUsageAccounting,
-} from '@openrouter/ai-sdk-provider'
 import type { LanguageModel } from 'ai'
 import type { z } from 'zod/v4'
 
 // TODO: We'll want to add all our models here!
 const modelToAiSDKModel = (model: Model): LanguageModel => {
-  if (
-    Object.values(finetunedVertexModels as Record<string, string>).includes(
-      model,
-    )
-  ) {
-    return vertexFinetuned(model)
+  if (Object.values(xaiModels).includes(model as XaiModel)) {
+    return xai.languageModel(model)
   }
-  if (Object.values(geminiModels).includes(model as GeminiModel)) {
-    return google.languageModel(model)
-  }
-  if (model === openaiModels.o3pro || model === openaiModels.o3) {
-    return openai.responses(model)
-  }
-  if (Object.values(openaiModels).includes(model as OpenAIModel)) {
-    return openai.languageModel(model)
-  }
-  // All other models go through OpenRouter
-  return openRouterLanguageModel(model)
+  // Default to xAI for all models
+  return xai.languageModel(model)
 }
 
 // TODO: Add retries & fallbacks: likely by allowing this to instead of "model"
@@ -136,15 +113,6 @@ export const promptAiSdkStream = async function* (
       })
     }
     if (chunk.type === 'reasoning-delta') {
-      if (
-        (
-          options.providerOptions?.openrouter as
-            | OpenRouterProviderOptions
-            | undefined
-        )?.reasoning?.exclude
-      ) {
-        continue
-      }
       if (!reasoning) {
         reasoning = true
         yield `${startToolTag}{
@@ -170,34 +138,11 @@ export const promptAiSdkStream = async function* (
 
   const providerMetadata = (await response.providerMetadata) ?? {}
   const usage = await response.usage
-  let inputTokens = usage.inputTokens || 0
+  const inputTokens = usage.inputTokens || 0
   const outputTokens = usage.outputTokens || 0
-  let cacheReadInputTokens: number = 0
-  let cacheCreationInputTokens: number = 0
-  let costOverrideDollars: number | undefined
-  if (providerMetadata.anthropic) {
-    cacheReadInputTokens =
-      typeof providerMetadata.anthropic.cacheReadInputTokens === 'number'
-        ? providerMetadata.anthropic.cacheReadInputTokens
-        : 0
-    cacheCreationInputTokens =
-      typeof providerMetadata.anthropic.cacheCreationInputTokens === 'number'
-        ? providerMetadata.anthropic.cacheCreationInputTokens
-        : 0
-  }
-  if (providerMetadata.openrouter) {
-    if (providerMetadata.openrouter.usage) {
-      const openrouterUsage = providerMetadata.openrouter
-        .usage as OpenRouterUsageAccounting
-      cacheReadInputTokens =
-        openrouterUsage.promptTokensDetails?.cachedTokens ?? 0
-      inputTokens = openrouterUsage.promptTokens - cacheReadInputTokens
-
-      costOverrideDollars =
-        (openrouterUsage.cost ?? 0) +
-        (openrouterUsage.costDetails?.upstreamInferenceCost ?? 0)
-    }
-  }
+  const cacheReadInputTokens: number = 0
+  const cacheCreationInputTokens: number = 0
+  const costOverrideDollars: number | undefined = undefined
 
   const creditsUsedPromise = saveMessage({
     messageId,
